@@ -189,7 +189,7 @@ button,input{font:inherit}
 .info{text-align:center;font-size:14px;line-height:1.6;padding:22px 15px 8px}.date-row{display:flex;justify-content:space-between;padding:5px 35px;font-size:18px;font-weight:800;margin:15px 0 18px}.approved{font-family:inherit;text-align:center;color:#62c354;font-size:28px;font-weight:800;margin:18px 0 14px;text-shadow:0 0 10px rgba(98,195,84,.4)}
 .rate-pass{text-align:center}.rate-pass .rate{margin-bottom:25px}
 .video-strip{background:var(--accent,#062506);padding:25px}.video-box{background:#fff;width:100%;aspect-ratio:1;overflow:hidden;display:flex;align-items:center;justify-content:center}.video-box video{width:100%;height:100%;object-fit:contain;background:#fff}
-.footer{padding:25px;background:#fff}.gray{color:#9a9a9a;font-size:14px;font-weight:600;margin-top:22px}.value{color:#000;font-size:15px;font-weight:600;margin-top:6px;line-height:1.4}.verification-code { margin: 30px 0 4px; border: 2px solid #222; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 17px; font-weight: 700; background: #fff; box-sizing: border-box; }.verification-code .label { font-weight: 700; }.verification-code .number { font-size: 18px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+.footer{padding:25px;background:#fff}.gray{color:#9a9a9a;font-size:14px;font-weight:600;margin-top:22px}.value{color:#000;font-size:15px;font-weight:600;margin-top:6px;line-height:1.4}.verification-code { margin: 30px 0 4px; border: 2px solid #222; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 17px; font-weight: 700; background: #fff; box-sizing: border-box; }
 /* Camera scanner */
 .scanner{width:100%;height:100dvh;background:#101010;min-height:100dvh;color:#fff;position:relative;overflow:hidden}
 .scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#101010}
@@ -851,6 +851,7 @@ body.pass-view .verification-code {
 <div class="app" id="app"></div>
 <script>
 const KEY='messPassProfileV12';
+const PASS_STATE_KEY='messPassLastPage';
 const DEFAULT_PHOTO='student.jpg';
 const DEFAULT_PROFILE={name:'Ayush M',id:'12434322',mess:'Mess BH-4',program:'P132:B.Tech. (Computer Science and Engineering)(2022)',father:'Mahesh KC (9483746197)',mother:'Reetha(7013679290)',hostel:'Boys Hostel-04-B511-Bed C Mess',accent:'#062506',photo:DEFAULT_PHOTO};
 let profile=null, selectedMeal='Lunch', activeStream=null, passTimer=null, passReturnTimer=null;
@@ -1011,6 +1012,7 @@ function attachFeedbackHandlers(){
   };
 }
 async function showCoupon(){
+  localStorage.removeItem(PASS_STATE_KEY);
   document.body.classList.remove('pass-view');
  if(passTimer){clearInterval(passTimer);passTimer=null}
  if(passReturnTimer){clearTimeout(passReturnTimer);passReturnTimer=null}
@@ -1395,6 +1397,7 @@ document.getElementById('saveBtn').addEventListener('click', () => {
 }
 
 function showPass(){
+  localStorage.setItem(PASS_STATE_KEY,'pass');
   stopCamera();
   if(passTimer){clearInterval(passTimer);passTimer=null}
   if(passReturnTimer){clearTimeout(passReturnTimer);passReturnTimer=null}
@@ -1534,7 +1537,16 @@ function showPass(){
 </div>`;
   initializeSecondPassCode();
 }
-profile=getProfile();if(profile)showCoupon();else showForm();
+
+profile=getProfile();
+
+if(profile && localStorage.getItem(PASS_STATE_KEY)==='pass'){
+  showPass();
+}else if(profile){
+  showCoupon();
+}else{
+  showForm();
+}
 
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
